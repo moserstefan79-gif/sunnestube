@@ -5,3 +5,6 @@
 /impressum         /impressum.html 301
 /blog              /             301
 /blog/*            /             301
+
+# Kurzlink für Instagram/WhatsApp (befristet, freie Wochen Februar/März 2027)
+/frei              /#frei        302
