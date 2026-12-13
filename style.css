@@ -109,6 +109,11 @@ p{margin:0}
 .kv .row b{color:var(--ink);font-weight:700;text-align:right}
 .kv a{font-weight:700}
 .textlink{font-weight:700;align-self:center;padding:10px 4px}
+.free{background:var(--sun-soft);border-radius:18px;padding:20px 24px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:96px}
+.free .hand{font-size:28px;color:#b9801f}
+.free ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;color:var(--ink);font-size:17px}
+.free li::before{content:"❄";color:#7aa3c4;margin-right:10px}
+.text-col .free p:not(.hand){font-size:15.5px;color:var(--ink)}
 
 /* Kontakt */
 .contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px}
