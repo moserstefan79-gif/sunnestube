@@ -15,27 +15,39 @@
     toggle.addEventListener('click', () => {
       const open = nav.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', String(open));
-      document.body.classList.toggle('menu-open', open);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
+      }
     });
     nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
       nav.classList.remove('is-open');
       toggle.setAttribute('aria-expanded', 'false');
-      document.body.classList.remove('menu-open');
     }));
   }
 
-  /* Elemente beim Scrollen einblenden */
-  const targets = document.querySelectorAll('.section, .comfort > div, .season, .gallery img, .info');
-  targets.forEach(el => el.classList.add('reveal'));
+  /* Elemente beim Scrollen einmal sanft einblenden.
+     Nur eine Ebene (keine Abschnitte UND deren Inhalt), und nach dem Einblenden
+     werden die Klassen wieder entfernt, damit Hover-Effekte nicht verzögert reagieren. */
+  const targets = document.querySelectorAll('.two-col, .section-head, .region, .guests, .contact, .gallery img, .comfort > div, .season, .info, .plan');
   if (!reduce && 'IntersectionObserver' in window) {
+    targets.forEach(el => el.classList.add('reveal'));
+    const done = (el) => { el.classList.remove('reveal', 'is-visible'); el.style.removeProperty('--reveal-delay'); };
     const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+      /* Was gleichzeitig ins Bild kommt, wird leicht gestaffelt – auf dem Handy also kaum, am Desktop reihenweise */
+      entries.filter(e => e.isIntersecting).forEach((e, i) => {
+        const el = e.target;
+        const delay = Math.min(i, 5) * 70;
+        io.unobserve(el);
+        if (delay) el.style.setProperty('--reveal-delay', delay + 'ms');
+        el.classList.add('is-visible');
+        setTimeout(() => done(el), delay + 650);
       });
-    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
     targets.forEach(el => io.observe(el));
-  } else {
-    targets.forEach(el => el.classList.add('is-visible'));
   }
 
   /* Lightbox für die Galerie */
@@ -58,9 +70,15 @@
 
     const show = (i) => {
       idx = (i + imgs.length) % imgs.length;
-      lbImg.src = imgs[idx].currentSrc || imgs[idx].src;
+      const src = imgs[idx].currentSrc || imgs[idx].src;
+      const reveal = () => lbImg.classList.remove('is-swapping');
+      lbImg.classList.add('is-swapping');
+      lbImg.onload = reveal;
+      lbImg.onerror = reveal;
+      lbImg.src = src;
       lbImg.alt = imgs[idx].alt;
       cap.textContent = imgs[idx].alt;
+      if (lbImg.complete) requestAnimationFrame(reveal);
     };
     const open = (i) => { lastFocus = document.activeElement; show(i); lb.classList.add('is-open'); document.body.style.overflow = 'hidden'; lb.querySelector('.lb-close').focus(); };
     const close = () => { lb.classList.remove('is-open'); document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); };
@@ -81,6 +99,13 @@
       if (e.key === 'Escape') close();
       if (e.key === 'ArrowLeft') show(idx - 1);
       if (e.key === 'ArrowRight') show(idx + 1);
+      if (e.key === 'Tab') {
+        /* Fokus bleibt in der Bildansicht */
+        const btns = Array.from(lb.querySelectorAll('button'));
+        const pos = btns.indexOf(document.activeElement);
+        e.preventDefault();
+        btns[(pos + (e.shiftKey ? -1 : 1) + btns.length) % btns.length].focus();
+      }
     });
     let x0 = null;
     lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
